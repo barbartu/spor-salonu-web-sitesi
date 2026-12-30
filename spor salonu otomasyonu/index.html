@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCFITNESS | Spor, Kondisyon & Sağlıklı Yaşam Kulübü</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        ucBlack: '#0B0F17',
+                        ucNavy: '#0B132B',
+                        ucDarkCard: '#111827',
+                        ucDarkBorder: '#1F2937',
+                        ucLightBg: '#F8FAFC',
+                        ucLightCard: '#FFFFFF',
+                        ucLightBorder: '#E2E8F0',
+                        ucRed: '#EF4444',
+                        ucGreen: '#10B981',
+                        ucBlue: '#3B82F6',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { transition: background-color 0.25s ease, color 0.25s ease; }
+        .view-section { display: none; animation: fadeIn 0.25s ease-out forwards; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-shrink { transition: width 1s linear; }
+        .goal-card-input:checked + .goal-card-label {
+            border-color: #10B981;
+            background-color: rgba(16, 185, 129, 0.12);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+        .trainer-hero-lines {
+            background-image:
+                repeating-linear-gradient(
+                    135deg,
+                    rgba(59, 130, 246, 0.18) 0px,
+                    rgba(59, 130, 246, 0.18) 1px,
+                    transparent 1px,
+                    transparent 22px
+                );
+            mask-image: linear-gradient(to left, rgba(0,0,0,0.9), transparent 70%);
+            -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.9), transparent 70%);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-ucLightBg text-slate-900 dark:bg-ucBlack dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- TOAST BİLDİRİM ALANI -->
+    <div id="toastContainer" class="fixed bottom-16 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ÜST BAR (HEADER) -->
+    <header class="sticky top-0 z-40 border-b border-ucLightBorder dark:border-ucDarkBorder bg-white/90 dark:bg-ucBlack/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo -->
+            <button type="button" onclick="showView('landing')" class="flex items-center gap-2 font-black tracking-tight text-lg cursor-pointer shrink-0">
+                <span class="w-3 h-3 rounded-sm bg-ucRed inline-block"></span>
+                <span>UC<span class="text-ucRed">FITNESS</span></span>
+            </button>
+
+            <!-- Hızlı Navigasyon Hapları (Desktop) -->
+            <nav class="hidden lg:flex items-center gap-1 text-xs font-bold">
+                <button type="button" onclick="showView('landing')" class="nav-pill px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" data-view="landing">Ana Sayfa</button>
+                <button type="button" onclick="showView('member-login')" class="nav-pill px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" data-view="member-login">Üye Girişi</button>
+                <button type="button" onclick="showView('trainer-login')" class="nav-pill px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" data-view="trainer-login">Antrenör Girişi</button>
+                <button type="button" onclick="showView('member-dashboard')" class="nav-pill px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-ucBlue transition cursor-pointer" data-view="member-dashboard">Üye Paneli</button>
+                <button type="button" onclick="showView('trainer-dashboard')" class="nav-pill px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-ucGreen transition cursor-pointer" data-view="trainer-dashboard">Antrenör Paneli</button>
+                <button type="button" onclick="showView('admin-login')" class="nav-pill px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-ucRed transition cursor-pointer" data-view="admin-login">Yetkili Paneli</button>
+            </nav>
+
+            <!-- Sağ Aksiyonlar -->
+            <div class="flex items-center gap-2">
+                <button type="button" id="themeToggle" onclick="toggleTheme()" class="p-2 sm:px-3 sm:py-1.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-100 dark:bg-ucDarkCard hover:border-ucBlue text-xs font-bold flex items-center gap-1.5 transition cursor-pointer" title="Karanlık / Aydınlık Mod">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeLabel" class="hidden sm:inline">Açık Mod</span>
+                </button>
+                <button type="button" onclick="showView('member-register')" class="px-3 py-1.5 rounded-xl bg-ucBlue hover:bg-blue-600 text-white text-xs font-bold shadow-sm transition cursor-pointer whitespace-nowrap">
+                    Üye Ol
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================= -->
+        <!-- 1. KARŞILAMA EKRANI (LANDING & REKLAM)    -->
+        <!-- ========================================= -->
+        <section id="view-landing" class="view-section active">
+            <div class="space-y-8">
+                <div class="text-center py-8 sm:py-12 px-4 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-ucGreen/30 bg-ucGreen/10 text-ucGreen text-xs font-bold mb-5">
+                        <span class="w-2 h-2 rounded-full bg-ucGreen animate-pulse"></span>
+                        Kulübe Hoş Geldin
+                    </span>
+                    <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black tracking-tighter leading-none mb-4">
+                        UC<span class="text-ucRed">FITNESS</span>
+                    </h1>
+                    <p class="text-sm sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-8 font-medium">
+                        Kilo verme, kas yapma, fit kalma ve kondisyon hedeflerine özel programlar, canlı tesis doluluk takibi, 33 ürünlü supplement kataloğu ve tam kapsamlı üye & antrenör yönetimi.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button type="button" onclick="showView('member-register')" class="px-6 py-3 rounded-xl bg-ucRed hover:bg-red-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-red-500/25 transition cursor-pointer">
+                            Üye Kaydı Oluştur
+                        </button>
+                        <button type="button" onclick="showView('member-login')" class="px-6 py-3 rounded-xl bg-ucGreen hover:bg-emerald-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                            Üye Girişi Yap
+                        </button>
+                        <button type="button" onclick="showView('trainer-login')" class="px-6 py-3 rounded-xl bg-ucBlue hover:bg-blue-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-blue-500/20 transition cursor-pointer">
+                            Antrenör Girişi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Yüksek Kontrast Kırmızı Reklam Bannerı -->
+                <div id="landingPromoBanner" class="rounded-3xl bg-gradient-to-r from-red-700 via-ucRed to-rose-600 text-white p-6 sm:p-8 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-2">İndirim Reklamı</span>
+                        <h2 id="landingPromoTitle" class="text-2xl sm:text-3xl font-black">Kulübe özel fırsatlar</h2>
+                        <p id="landingPromoDesc" class="text-sm sm:text-base text-white/90 mt-1">
+                            3 aylık ve yıllık üyeliklerde <strong>UCFIT20</strong> koduyla %20 indirim + ilk hafta ücretsiz PT değerlendirme seansı!
+                        </p>
+                    </div>
+                    <button type="button" onclick="showView('member-register')" class="px-6 py-3 rounded-xl bg-white text-ucRed hover:bg-slate-100 font-extrabold text-sm shrink-0 transition cursor-pointer shadow">
+                        Fırsatı Yakala →
+                    </button>
+                </div>
+
+                <!-- Bölüm Kartları -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-6 rounded-2xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                        <span class="text-xs font-bold text-ucBlue uppercase">Bölüm 01 • Üyelik</span>
+                        <h3 class="font-bold text-base mt-1 mb-2">Kişisel Hedef & Sağlık</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Boy, kilo, cinsiyet ve hastalık/sakatlık bilgilerinle güvenli ve sana özel antrenman planı.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                        <span class="text-xs font-bold text-ucGreen uppercase">Bölüm 02 • Antrenör</span>
+                        <h3 class="font-bold text-base mt-1 mb-2">Antrenör Çalışma Alanı</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Üyelerin sağlık durumu, supplement kullanımı, özel mesajlaşma ve antrenör tesis doluluk ekranı.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                        <span class="text-xs font-bold text-ucRed uppercase">Bölüm 03 • Yönetim</span>
+                        <h3 class="font-bold text-base mt-1 mb-2">Kulüp Yönetimi</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Üye ve antrenör yönetimi, sadece yöneticinin değiştirebildiği doluluk kontrolü ve gelir-gider analizi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 2. ÜYE KAYDI                              -->
+        <!-- ========================================= -->
+        <section id="view-member-register" class="view-section">
+            <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div class="lg:col-span-4 bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-ucRed">Bölüm 01 • Üye Kaydı</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold mt-2 leading-tight">Yeni Üyelik Oluştur</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-3">
+                            Hedefini ve fiziksel bilgilerini seç; belirlediğin kullanıcı adı ve parola ile anında giriş yap.
+                        </p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-ucLightBorder dark:border-ucDarkBorder flex items-end justify-between">
+                        <span class="text-6xl font-black text-slate-200 dark:text-slate-800 leading-none select-none">01</span>
+                        <button type="button" onclick="showView('landing')" class="text-xs font-semibold text-slate-500 hover:text-ucRed cursor-pointer">← Ana Sayfa</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 sm:p-8 shadow-sm">
+                    <form id="memberRegisterForm" onsubmit="handleMemberRegister(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Ad Soyad *</label>
+                                <input type="text" id="regFullName" required placeholder="Örn: Deniz Yılmaz" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack focus:outline-none focus:border-ucRed text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Kullanıcı Adı *</label>
+                                <input type="text" id="regUsername" required placeholder="Giriş için kullanıcı adı" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack focus:outline-none focus:border-ucRed text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Telefon / E-posta *</label>
+                                <input type="text" id="regContact" required placeholder="05XX XXX XX XX" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack focus:outline-none focus:border-ucRed text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Parola *</label>
+                                <input type="password" id="regPassword" required placeholder="Parola belirleyin" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack focus:outline-none focus:border-ucRed text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-2 text-slate-600 dark:text-slate-300">Hedef / Alan Seçimi *</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="regGoal" value="Kilo Verme" class="sr-only goal-card-input" checked>
+                                    <div class="goal-card-label p-3 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-center transition hover:border-ucGreen">
+                                        <span class="text-lg block">🔥</span>
+                                        <span class="text-xs font-bold">Kilo Verme</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="regGoal" value="Kas Yapma" class="sr-only goal-card-input">
+                                    <div class="goal-card-label p-3 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-center transition hover:border-ucGreen">
+                                        <span class="text-lg block">💪</span>
+                                        <span class="text-xs font-bold">Kas Yapma</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="regGoal" value="Fit Kalma" class="sr-only goal-card-input">
+                                    <div class="goal-card-label p-3 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-center transition hover:border-ucGreen">
+                                        <span class="text-lg block">✨</span>
+                                        <span class="text-xs font-bold">Fit Kalma</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="regGoal" value="Kondisyon & Güç" class="sr-only goal-card-input">
+                                    <div class="goal-card-label p-3 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-center transition hover:border-ucGreen">
+                                        <span class="text-lg block">⚡</span>
+                                        <span class="text-xs font-bold">Kondisyon & Güç</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Cinsiyet *</label>
+                                <select id="regGender" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm">
+                                    <option value="Erkek">Erkek</option>
+                                    <option value="Kadın">Kadın</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Boy (cm) *</label>
+                                <input type="number" id="regHeight" required value="178" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Kilo (kg) *</label>
+                                <input type="number" id="regWeight" required value="74" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Hastalık / Sakatlık Durumu *</label>
+                                <input type="text" id="regHealth" required placeholder="Örn: Yok veya Bel fıtığı" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Supplement Kullanıyor mu?</label>
+                                <select id="regUsesSupp" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm">
+                                    <option value="Evet">Evet</option>
+                                    <option value="Hayır">Hayır</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Üyelik Paketi</label>
+                                <select id="regPackage" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm">
+                                    <option value="1 Aylık Standart (1.200 ₺)" data-months="1">1 Aylık Standart (1.200 ₺)</option>
+                                    <option value="3 Aylık Avantaj (3.000 ₺)" data-months="3" selected>3 Aylık Avantaj (3.000 ₺)</option>
+                                    <option value="12 Aylık VIP (10.500 ₺)" data-months="12">12 Aylık VIP (10.500 ₺)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">İndirim Kodu (Opsiyonel)</label>
+                                <input type="text" id="regDiscount" placeholder="Örn: UCFIT20" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm uppercase">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-ucRed hover:bg-red-600 text-white font-bold text-sm shadow-md transition cursor-pointer mt-2">
+                            Kayıt Ol
+                        </button>
+                    </form>
+
+                    <div class="mt-6 pt-5 border-t border-ucLightBorder dark:border-ucDarkBorder flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Zaten kayıtlı bir hesabınız var mı?</span>
+                        <button type="button" onclick="showView('member-login')" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-ucGreen hover:bg-emerald-600 text-white font-extrabold text-sm shadow-sm transition cursor-pointer">
+                            Üye Girişi Yap →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 3. ÜYE GİRİŞİ (10 SN PAROLA UNUTTUM)      -->
+        <!-- ========================================= -->
+        <section id="view-member-login" class="view-section">
+            <div class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div class="lg:col-span-5 bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-ucGreen">Bölüm 01 • Üye Girişi</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold mt-2 leading-tight">Hesabına Giriş Yap</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-3">
+                            Kayıt olurken oluşturduğunuz kullanıcı adı ve parola ile giriş yapın. Hatalı girişte uyarı 10 saniye görünür veya yazmaya/çarpıya tıklayınca kapanır.
+                        </p>
+                        <p class="text-xs text-slate-400 mt-4">Örnek kayıtlı hesap: <strong>emirhan</strong> / <strong>123</strong></p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-ucLightBorder dark:border-ucDarkBorder flex items-end justify-between">
+                        <span class="text-6xl font-black text-slate-200 dark:text-slate-800 leading-none select-none">01</span>
+                        <button type="button" onclick="showView('member-register')" class="text-xs text-ucBlue font-semibold hover:underline cursor-pointer">← Kayıt Ekranı</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col justify-center">
+                    <div id="forgotAlert" class="hidden mb-5 rounded-xl border border-ucRed/40 bg-ucRed/10 p-3.5 text-ucRed relative overflow-hidden">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="text-xs sm:text-sm font-semibold">
+                                ⚠️ Hatalı isim veya parola! <br>
+                                <span class="underline font-bold cursor-pointer" onclick="showToast('Parola sıfırlama bağlantısı gönderildi.', 'info')">Parola Unuttum</span>
+                                <span class="text-[11px] opacity-80 block mt-0.5">(<span id="forgotCountdown">10</span> saniye içinde otomatik kapanacak)</span>
+                            </div>
+                            <button type="button" onclick="hideForgotAlert()" class="text-ucRed hover:bg-ucRed/20 rounded-lg p-1 font-bold text-sm leading-none cursor-pointer" title="Kapat">✕</button>
+                        </div>
+                        <div class="w-full h-1 bg-ucRed/20 rounded-full mt-2 overflow-hidden">
+                            <div id="forgotProgress" class="h-full bg-ucRed progress-shrink" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleMemberLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Kullanıcı Adı</label>
+                            <input type="text" id="loginUsername" required oninput="hideForgotAlert()" placeholder="Kayıtlı kullanıcı adınız" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack focus:outline-none focus:border-ucRed text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Parola</label>
+                            <input type="password" id="loginPassword" required oninput="hideForgotAlert()" placeholder="Parolanız" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack focus:outline-none focus:border-ucRed text-sm">
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-ucRed hover:bg-red-600 text-white font-bold text-sm shadow-md transition cursor-pointer">
+                            Giriş Yap
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 4. ANTRENÖR GİRİŞİ (SPLIT-SCREEN TASARIM) -->
+        <!-- ========================================= -->
+        <section id="view-trainer-login" class="view-section">
+            <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden border border-ucLightBorder dark:border-ucDarkBorder shadow-xl">
+                <div class="lg:col-span-6 bg-ucNavy text-white p-8 sm:p-12 flex flex-col justify-between relative overflow-hidden min-h-[320px] lg:min-h-[520px]">
+                    <div class="trainer-hero-lines absolute inset-0 pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-extrabold tracking-widest text-blue-300 uppercase">01 / ANTRENÖR ÇALIŞMA ALANI</span>
+                    </div>
+                    <div class="relative z-10 my-10">
+                        <h2 class="text-4xl sm:text-5xl font-black tracking-tight leading-[1.08]">Odağın<br>antrenman.</h2>
+                        <p class="text-slate-300 text-sm sm:text-base mt-4 max-w-sm">Üyeler, ders planı ve tesis tek panelde.</p>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wider uppercase text-blue-200">
+                            <span class="w-2 h-2 rounded-full bg-ucBlue"></span>
+                            UCFITNESS / TRAINER OPERATIONS
+                        </span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-ucLightCard dark:bg-ucDarkCard p-8 sm:p-12 flex flex-col justify-center">
+                    <span class="text-xs font-extrabold tracking-widest text-ucBlue uppercase">HESAP ERİŞİMİ</span>
+                    <h3 class="text-3xl font-black mt-1">Antrenör girişi</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">Kayıtlı antrenör adınız ve şifrenizle çalışma alanınıza geçin.</p>
+
+                    <form onsubmit="handleTrainerLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Adınız</label>
+                            <input type="text" id="trLoginName" required placeholder="Örn: Deniz Kaya" class="w-full px-4 py-3 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack focus:outline-none focus:border-ucBlue text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">Şifre</label>
+                            <div class="relative">
+                                <input type="password" id="trLoginPassword" required placeholder="Şifreniz" class="w-full px-4 py-3 pr-12 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack focus:outline-none focus:border-ucBlue text-sm">
+                                <button type="button" onclick="togglePasswordVisibility('trLoginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-ucBlue cursor-pointer">Göster</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-ucBlue hover:bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-500/25 transition cursor-pointer">
+                            Giriş yap →
+                        </button>
+                    </form>
+
+                    <div class="mt-7 pt-6 border-t border-ucLightBorder dark:border-ucDarkBorder">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Hızlı hesap değiştir</span>
+                            <span class="text-[11px] text-slate-400">Kayıtlı hesaplar</span>
+                        </div>
+                        <div id="quickTrainerSwitchList" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 5. ÜYE PANELİ                             -->
+        <!-- ========================================= -->
+        <section id="view-member-dashboard" class="view-section">
+            <div class="space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-ucGreen/15 text-ucGreen text-xs font-bold">Aktif Üye</span>
+                            <span id="memberGoalBadge" class="px-2.5 py-1 rounded-full bg-ucBlue/15 text-ucBlue text-xs font-bold">Kas Yapma</span>
+                        </div>
+                        <h2 id="memberWelcomeTitle" class="text-2xl sm:text-3xl font-extrabold mt-2">Merhaba, Emirhan Kaya!</h2>
+                        <p id="memberInfoSubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">3 Aylık Avantaj • Hoca: Deniz Kaya</p>
+                    </div>
+                    <button type="button" onclick="showView('landing')" class="px-5 py-2.5 rounded-xl bg-ucRed hover:bg-red-600 text-white font-bold text-sm cursor-pointer">Çıkış Yap</button>
+                </div>
+
+                <div class="rounded-3xl bg-gradient-to-r from-red-700 via-ucRed to-rose-600 text-white p-5 sm:p-6 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">İndirim Reklamı</span>
+                        <h3 class="text-xl sm:text-2xl font-black mt-1">Kulüpte fırsat zamanı!</h3>
+                        <p class="text-xs sm:text-sm text-white/90">Tüm supplement ve yıllık yenileme paketlerinde %15 indirim kodu: <strong>UCUYE15</strong></p>
+                    </div>
+                    <span class="px-4 py-2 rounded-xl bg-white text-ucRed font-extrabold text-xs shrink-0">Sınırlı Süre</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-5 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                        <span class="text-xs font-bold text-slate-500 uppercase">Kalan Üyelik Süresi</span>
+                        <div class="flex items-baseline gap-2 mt-2">
+                            <span id="memberMonthsLeft" class="text-3xl font-black text-ucGreen">3</span>
+                            <span class="text-sm font-bold text-slate-500">Ay Kaldı</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">Durum: Kesintisiz Erişim</p>
+                    </div>
+                    <div class="p-5 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                        <span class="text-xs font-bold text-slate-500 uppercase">Giriş / Çıkış Kaydı</span>
+                        <div class="mt-2 space-y-1 text-xs sm:text-sm">
+                            <div class="flex justify-between"><span>Bugün Giriş:</span><strong class="text-ucGreen">16:20</strong></div>
+                            <div class="flex justify-between"><span>Son Çıkış:</span><strong>Dün 18:45</strong></div>
+                            <div class="flex justify-between"><span>Haftalık Katılım:</span><strong class="text-ucBlue">4 Gün</strong></div>
+                        </div>
+                    </div>
+                    <div class="p-5 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                        <span class="text-xs font-bold text-slate-500 uppercase">Üyelik Yenileme & Yeni Kart</span>
+                        <form onsubmit="event.preventDefault(); showToast('Üyelik yenileme talebi alındı!', 'success');" class="mt-2 space-y-2">
+                            <input type="text" required placeholder="Yeni Kart No (**** **** **** ****)" class="w-full px-3 py-1.5 rounded-lg border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" required placeholder="AA/YY" class="px-3 py-1.5 rounded-lg border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs">
+                                <input type="text" required placeholder="CVV" class="px-3 py-1.5 rounded-lg border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs">
+                            </div>
+                            <button type="submit" class="w-full py-2 rounded-xl bg-ucBlue hover:bg-blue-600 text-white font-bold text-xs cursor-pointer">Üyeliği Yenile (+1 Ay)</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Canlı Salon Yoğunluğu & Sahiplik Tabanlı Doluluk Izgaraları -->
+                <div class="p-6 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-extrabold text-base sm:text-lg">Salon Yoğunluğu & Canlı Tesis Durumu</h3>
+                            <p class="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">✨ <strong>Boş</strong> bir alana tıklayarak kendine ayırabilirsin. <strong>Sadece kendi seçtiğin alanı</strong> tekrar tıklayıp boşaltabilirsin.</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-ucBlue/15 text-ucBlue text-xs font-bold">%62 Yoğun • Orta Seviye</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mb-6">
+                        <div class="h-full bg-gradient-to-r from-ucGreen via-ucBlue to-ucRed rounded-full" style="width: 62%;"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Soyunma Odası (Boş / Dolu)</h4>
+                            <div id="memberChangingGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Duşlar (Boş / Dolu)</h4>
+                            <div id="memberShowerGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Dolaplar (Boş / Dolu)</h4>
+                            <div id="memberLockerGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ders Programı, Diyet ve Kalori -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="p-6 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-base">Aktif Antrenör</h3>
+                            <span id="memberCoachBadge" class="px-2.5 py-1 rounded-full bg-ucGreen/15 text-ucGreen text-xs font-bold">Deniz Kaya • Salonda</span>
+                        </div>
+                        <div>
+                            <h4 id="memberProgramTitle" class="font-bold text-sm mb-2">Ders Programım</h4>
+                            <div id="memberProgramCards" class="space-y-2"></div>
+                        </div>
+                    </div>
+                    <div class="p-6 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="p-4 rounded-2xl bg-ucRed/10 border border-ucRed/30">
+                                <span class="text-[11px] font-bold text-ucRed uppercase block">Bugün Kaç Kalori Yaktım</span>
+                                <span class="text-2xl font-black text-ucRed">640 kcal</span>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-ucBlue/10 border border-ucBlue/30">
+                                <span class="text-[11px] font-bold text-ucBlue uppercase block">Hangi Sporları Yaptın</span>
+                                <span class="text-xs font-bold block mt-1">Koşu Bandı, Bench Press, Core</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm mb-2">Diyet ve Öğün Listesi</h4>
+                            <div class="space-y-2 text-xs">
+                                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex justify-between"><strong>Kahvaltı</strong><span>Yulaf, 3 Yumurta, Yeşillik</span></div>
+                                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex justify-between"><strong>Öğle</strong><span>Izgara Tavuk, Bulgur, Salata</span></div>
+                                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex justify-between"><strong>Ara Öğün</strong><span>Muz + 15 Çiğ Badem</span></div>
+                                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex justify-between"><strong>Akşam</strong><span>Somon / Sebze / Yoğurt</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profil & Sağlık -->
+                <div class="p-6 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                    <h3 class="font-extrabold text-base mb-4">Profil & Sağlık Bilgileri</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-[11px] text-slate-500 block">Boy</span><strong id="memberProfHeight" class="text-base">181 cm</strong></div>
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-[11px] text-slate-500 block">Kilo</span><strong id="memberProfWeight" class="text-base">78 kg</strong></div>
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-[11px] text-slate-500 block">Cinsiyet</span><strong id="memberProfGender" class="text-base">Erkek</strong></div>
+                        <div class="p-3 rounded-2xl bg-ucRed/10 border border-ucRed/30"><span class="text-[11px] text-ucRed block font-bold">Hastalık / Sakatlık</span><strong id="memberProfHealth" class="text-xs sm:text-sm text-ucRed">Yok</strong></div>
+                    </div>
+                </div>
+
+                <!-- Supplement Kataloğu (33 Ürün) -->
+                <div class="p-6 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-extrabold text-lg">Supplement Kataloğu (33 Ürün)</h3>
+                            <p class="text-xs text-slate-500">Tüm sporcu gıdaları, performans destekleri ve vitaminler.</p>
+                        </div>
+                        <button type="button" onclick="openCartModal()" class="px-4 py-1.5 rounded-full bg-ucGreen hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1.5">
+                            🛒 Sepet: <span id="cartCount">0</span> Ürün
+                        </button>
+                    </div>
+                    <div id="supplementGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 6. ANTRENÖR KONTROLCÜ PANELİ              -->
+        <!-- ========================================= -->
+        <section id="view-trainer-dashboard" class="view-section">
+            <div class="space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-full bg-ucBlue/15 text-ucBlue text-xs font-bold">Antrenör Kontrolcü Paneli</span>
+                        <h2 id="trainerWelcome" class="text-2xl sm:text-3xl font-extrabold mt-2">Merhaba, Deniz Kaya!</h2>
+                        <p id="trainerShiftInfo" class="text-xs sm:text-sm text-slate-500 mt-1">Mesai Bilgisi: Hafta içi 09:00 - 18:00 • Aktif Görevde</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="px-4 py-2 rounded-2xl bg-ucGreen/10 border border-ucGreen/30 text-right">
+                            <span class="block text-[11px] font-bold text-ucGreen uppercase">Maaş Göstergesi</span>
+                            <span id="trainerSalaryDisplay" class="text-lg font-black text-ucGreen">42.000 ₺</span>
+                        </div>
+                        <button type="button" onclick="showView('trainer-login')" class="px-4 py-2.5 rounded-xl bg-ucRed text-white font-bold text-xs sm:text-sm cursor-pointer">Çıkış</button>
+                    </div>
+                </div>
+
+                <div class="bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm overflow-x-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="font-extrabold text-base sm:text-lg">Üye Takip & Sağlık Tablosu</h3>
+                        <span class="text-xs text-slate-500">Sağlık durumu uyarıları antrenman güvenliği için vurgulanır.</span>
+                    </div>
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[780px]">
+                        <thead>
+                            <tr class="border-b border-ucLightBorder dark:border-ucDarkBorder text-slate-500">
+                                <th class="pb-2.5">İsim</th>
+                                <th class="pb-2.5">Soyisim</th>
+                                <th class="pb-2.5">Cinsiyet</th>
+                                <th class="pb-2.5">Hangi Hocayla Çalışıyor</th>
+                                <th class="pb-2.5">Ders Programı</th>
+                                <th class="pb-2.5">Supplement Kullanıyor Mu?</th>
+                                <th class="pb-2.5">Sağlık Durumu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trainerMembersTable" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                        <h3 class="font-extrabold text-base mb-4">Antrenör Ders Programı</h3>
+                        <div class="space-y-2.5 text-xs sm:text-sm">
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex justify-between"><strong>09:30 - 11:00</strong><span class="text-ucBlue font-bold">Fonksiyonel Güç (Grup)</span></div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex justify-between"><strong>13:00 - 14:00</strong><span class="text-ucGreen font-bold">Birebir PT — Emirhan Kaya</span></div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex justify-between"><strong>16:30 - 17:30</strong><span class="text-ucRed font-bold">HIIT & Kardiyo Değerlendirme</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm flex flex-col">
+                        <h3 class="font-extrabold text-base mb-3">Özel Üyelerle Yazışma</h3>
+                        <div id="trainerChatBox" class="flex-grow max-h-44 overflow-y-auto space-y-2 mb-3 p-3 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder text-xs">
+                            <div class="bg-slate-200 dark:bg-slate-800 p-2 rounded-xl max-w-[85%]"><strong>Emirhan:</strong> Hocam bugünkü sırt programında ağırlığı artırayım mı?</div>
+                            <div class="bg-ucBlue text-white p-2 rounded-xl max-w-[85%] ml-auto"><strong>Siz:</strong> İlk 2 set kontrollü 5 kg artırabilirsin.</div>
+                        </div>
+                        <form onsubmit="sendTrainerMessage(event)" class="flex gap-2">
+                            <input type="text" id="trainerChatInput" required placeholder="Üyeye mesaj yaz..." class="flex-grow px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs sm:text-sm">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-ucBlue text-white font-bold text-xs cursor-pointer">Gönder</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-extrabold text-base sm:text-lg">Antrenör Tesis Durumu (Boş / Dolu)</h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5">✨ <strong>Boş</strong> bir alana tıklayarak kilitleyebilirsin. <strong>Sadece kendi kilitlediğin alanı</strong> (veya yetkili) açıp boşaltabilir.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Antrenör Soyunma Odası</h4>
+                            <div id="trainerChangingGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Antrenör Duşları</h4>
+                            <div id="trainerShowerGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Antrenör Dolapları</h4>
+                            <div id="trainerLockerGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 7. YETKİLİ GİRİŞ KAPISI                   -->
+        <!-- ========================================= -->
+        <section id="view-admin-login" class="view-section">
+            <div class="max-w-md mx-auto bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-8 shadow-lg">
+                <span class="text-xs font-extrabold tracking-widest text-ucRed uppercase">Yönetim Erişimi</span>
+                <h2 class="text-2xl font-black mt-1">Yetkili Girişi</h2>
+                <p class="text-xs text-slate-500 mt-1 mb-6">Kulüp Yönetimi paneline erişmek için yönetici bilgilerinizi girin. (<code>batuhan</code> / <code>221300</code>)</p>
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">Kullanıcı Adı</label>
+                        <input type="text" id="adminUsername" required placeholder="batuhan" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">Parola</label>
+                        <input type="password" id="adminPassword" required placeholder="••••••" class="w-full px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-ucRed hover:bg-red-600 text-white font-bold text-sm cursor-pointer">Yönetim Panelini Aç</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 8. YETKİLİ PANELİ ("Kulüp Yönetimi")      -->
+        <!-- ========================================= -->
+        <section id="view-admin-dashboard" class="view-section">
+            <div class="space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-full bg-ucRed/15 text-ucRed text-xs font-bold">Kulüp Yönetimi • Tam Yetki</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Yetkili Paneli</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" id="gymStatusBtn" onclick="toggleGymStatus()" class="px-4 py-2.5 rounded-xl bg-ucGreen text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+                            Salon: AÇIK (Kapat)
+                        </button>
+                        <button type="button" onclick="showView('landing')" class="px-4 py-2.5 rounded-xl bg-ucRed text-white font-bold text-xs sm:text-sm cursor-pointer">Çıkış</button>
+                    </div>
+                </div>
+
+                <div class="bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="font-extrabold text-base sm:text-lg">Üyelerin Yönetim Panosu</h3>
+                            <p class="text-xs text-slate-500">Üye ekle, düzenle, askıya al veya sistemden at.</p>
+                        </div>
+                        <button type="button" onclick="openAddMemberModal()" class="px-4 py-2 rounded-xl bg-ucBlue hover:bg-blue-600 text-white font-bold text-xs sm:text-sm cursor-pointer shadow-sm">
+                            + Yeni Üye Ekle
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-[11px] font-bold text-slate-500 uppercase block">Toplam Üye</span><span id="statTotalMembers" class="text-xl font-black text-ucBlue block">0</span></div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-[11px] font-bold text-slate-500 uppercase block">Aktif Üye</span><span id="statActiveMembers" class="text-xl font-black text-ucGreen block">0</span></div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-[11px] font-bold text-slate-500 uppercase block">Askıda</span><span id="statSuspendedMembers" class="text-xl font-black text-amber-500 block">0</span></div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-[11px] font-bold text-slate-500 uppercase block">Atılan Üye</span><span id="statRemovedMembers" class="text-xl font-black text-ucRed block">0</span></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
+                        <input type="text" id="adminMemberSearch" oninput="renderAdminMembersTable()" placeholder="Üye adı, telefon veya paket ara..." class="px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs sm:text-sm">
+                        <select id="adminGoalFilter" onchange="renderAdminMembersTable()" class="px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs sm:text-sm font-semibold">
+                            <option value="Tümü">Tüm Hedefler</option>
+                            <option value="Kilo Verme">Kilo Verme</option>
+                            <option value="Kas Yapma">Kas Yapma</option>
+                            <option value="Fit Kalma">Fit Kalma</option>
+                            <option value="Kondisyon & Güç">Kondisyon & Güç</option>
+                        </select>
+                        <select id="adminStatusFilter" onchange="renderAdminMembersTable()" class="px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs sm:text-sm font-semibold">
+                            <option value="Tümü">Tüm Durumlar</option>
+                            <option value="Aktif">Aktif</option>
+                            <option value="Askıda">Askıda</option>
+                        </select>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm min-w-[680px]">
+                            <thead>
+                                <tr class="border-b border-ucLightBorder dark:border-ucDarkBorder text-slate-500">
+                                    <th class="pb-2.5">Üye & İletişim</th>
+                                    <th class="pb-2.5">Hedef / Paket</th>
+                                    <th class="pb-2.5">Hoca</th>
+                                    <th class="pb-2.5">Durum</th>
+                                    <th class="pb-2.5 text-right">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminMembersTable" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                    <h3 class="font-extrabold text-base sm:text-lg mb-1">Antrenör Yönetimi</h3>
+                    <p class="text-xs text-slate-500 mb-4">Eklenen yeni antrenörler otomatik olarak Antrenör Girişi ekranındaki <strong>"Hızlı hesap değiştir"</strong> listesinde görünür.</p>
+                    <form onsubmit="handleAdminAddTrainer(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-5">
+                        <input type="text" id="adminTrName" required placeholder="Ad Soyad" class="px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs sm:text-sm">
+                        <input type="text" id="adminTrBranch" required placeholder="Uzmanlık (Örn: Fit Kalma)" class="px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs sm:text-sm">
+                        <input type="text" id="adminTrPass" required placeholder="Şifre" value="123" class="px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs sm:text-sm">
+                        <button type="submit" class="py-2 rounded-xl bg-ucGreen hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm cursor-pointer">+ Antrenör Ekle</button>
+                    </form>
+                    <div id="adminTrainersList" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                </div>
+
+                <div class="bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-extrabold text-base sm:text-lg">Tesis Doluluk Kontrolü (Yalnızca Yetkili Düzenleyebilir)</h3>
+                            <p class="text-xs text-slate-500">Bir kutuya tıklayarak <strong>Dolu</strong> ↔ <strong>Boş</strong> durumunu güncelleyin; üye ve antrenör ekranları anında senkronize olur.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Üye Soyunma Odası</h4>
+                            <div id="adminMemberChangingGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Üye Duşları</h4>
+                            <div id="adminMemberShowerGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Üye Dolapları</h4>
+                            <div id="adminMemberLockerGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-5 border-t border-ucLightBorder dark:border-ucDarkBorder">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Antrenör Soyunma Odası</h4>
+                            <div id="adminTrainerChangingGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Antrenör Duşları</h4>
+                            <div id="adminTrainerShowerGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Antrenör Dolapları</h4>
+                            <div id="adminTrainerLockerGrid" class="grid grid-cols-4 gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                        <h3 class="font-extrabold text-base mb-4">Oda Bazlı Klima & Isıtıcı Kontrolü</h3>
+                        <div id="climateGrid" class="grid grid-cols-2 gap-3"></div>
+                    </div>
+                    <div class="bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                        <h3 class="font-extrabold text-base mb-4">Aylık Tesis Giderleri (Faturalar)</h3>
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-xs text-slate-500 block">Elektrik</span><strong class="text-lg text-ucBlue">18.400 ₺</strong></div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-xs text-slate-500 block">Su</span><strong class="text-lg text-ucGreen">6.250 ₺</strong></div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder"><span class="text-xs text-slate-500 block">Doğalgaz</span><strong class="text-lg text-ucRed">14.800 ₺</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                        <h3 class="font-extrabold text-base mb-3">Reklam Banner Kontrolü</h3>
+                        <form onsubmit="updatePromoBanner(event)" class="space-y-3">
+                            <input type="text" id="adminPromoTitleInput" value="Kulübe özel fırsatlar" class="w-full px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs sm:text-sm">
+                            <textarea id="adminPromoDescInput" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-xs sm:text-sm">3 aylık ve yıllık üyeliklerde UCFIT20 koduyla %20 indirim!</textarea>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-ucRed text-white font-bold text-xs cursor-pointer">Reklamı Güncelle</button>
+                        </form>
+                    </div>
+                    <div class="lg:col-span-2 bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-sm">
+                        <h3 class="font-extrabold text-base mb-4">Aylık Gelir / Gider ve Kazanç Raporlaması</h3>
+                        <div class="space-y-3 text-xs sm:text-sm">
+                            <div><div class="flex justify-between mb-1"><strong>Fit Yemekler</strong><span class="text-ucGreen font-bold">Net: +42.000 ₺</span></div><div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-ucGreen" style="width: 78%;"></div></div></div>
+                            <div><div class="flex justify-between mb-1"><strong>Mutfak</strong><span class="text-ucGreen font-bold">Net: +29.500 ₺</span></div><div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-ucBlue" style="width: 66%;"></div></div></div>
+                            <div><div class="flex justify-between mb-1"><strong>Protein & Kreatin Tozları</strong><span class="text-ucGreen font-bold">Net: +64.000 ₺</span></div><div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-ucGreen" style="width: 88%;"></div></div></div>
+                            <div><div class="flex justify-between mb-1"><strong>Ek Sağlık & Vitamin</strong><span class="text-ucGreen font-bold">Net: +24.000 ₺</span></div><div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-ucBlue" style="width: 58%;"></div></div></div>
+                            <div><div class="flex justify-between mb-1"><strong>Giyim (Atlet, Şort)</strong><span class="text-ucGreen font-bold">Net: +19.200 ₺</span></div><div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-ucRed" style="width: 49%;"></div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOBİL / ALT HIZLI GEÇİŞ ÇUBUĞU -->
+    <nav class="sticky bottom-0 z-30 border-t border-ucLightBorder dark:border-ucDarkBorder bg-white/95 dark:bg-ucBlack/95 backdrop-blur-md py-2 px-3 overflow-x-auto">
+        <div class="max-w-7xl mx-auto flex items-center justify-center gap-1.5 min-w-max text-[11px] font-bold">
+            <button type="button" onclick="showView('landing')" class="px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">Ana Sayfa</button>
+            <button type="button" onclick="showView('member-login')" class="px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">Üye Girişi</button>
+            <button type="button" onclick="showView('trainer-login')" class="px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">Antrenör Girişi</button>
+            <button type="button" onclick="showView('member-dashboard')" class="px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-ucBlue cursor-pointer">Üye Paneli</button>
+            <button type="button" onclick="showView('trainer-dashboard')" class="px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-ucGreen cursor-pointer">Antrenör Paneli</button>
+            <button type="button" onclick="showView('admin-login')" class="px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-ucRed cursor-pointer">Yetkili Paneli</button>
+        </div>
+    </nav>
+
+    <!-- ÜYE EKLE / DÜZENLE MODAL -->
+    <div id="memberModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="memberModalTitle" class="text-lg font-extrabold">Yeni Üye Ekle</h3>
+                <button type="button" onclick="closeMemberModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-sm cursor-pointer">✕</button>
+            </div>
+            <form id="adminMemberForm" onsubmit="saveAdminMember(event)" class="space-y-3">
+                <input type="hidden" id="editMemberId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold mb-1">İsim *</label><input type="text" id="modalFirstName" required class="w-full px-3 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm"></div>
+                    <div><label class="block text-xs font-bold mb-1">Soyisim *</label><input type="text" id="modalLastName" required class="w-full px-3 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm"></div>
+                </div>
+                <div><label class="block text-xs font-bold mb-1">Telefon / E-posta *</label><input type="text" id="modalContact" required class="w-full px-3 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold mb-1">Hedef</label><select id="modalGoal" class="w-full px-3 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm"><option>Kilo Verme</option><option>Kas Yapma</option><option>Fit Kalma</option><option>Kondisyon & Güç</option></select></div>
+                    <div><label class="block text-xs font-bold mb-1">Durum</label><select id="modalStatus" class="w-full px-3 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm"><option>Aktif</option><option>Askıda</option></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold mb-1">Cinsiyet</label><select id="modalGender" class="w-full px-3 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm"><option>Erkek</option><option>Kadın</option></select></div>
+                    <div><label class="block text-xs font-bold mb-1">Supplement?</label><select id="modalSupp" class="w-full px-3 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm"><option>Evet</option><option>Hayır</option></select></div>
+                </div>
+                <div><label class="block text-xs font-bold mb-1">Sağlık Durumu</label><input type="text" id="modalHealth" placeholder="Yok veya sakatlık notu" class="w-full px-3 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack text-sm"></div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeMemberModal()" class="flex-1 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder font-bold text-sm cursor-pointer">İptal</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-ucBlue hover:bg-blue-600 text-white font-bold text-sm cursor-pointer">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ÜYE ATMA ONAY MODAL -->
+    <div id="kickConfirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm bg-ucLightCard dark:bg-ucDarkCard border border-ucRed/40 rounded-3xl p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-2xl bg-ucRed/15 text-ucRed flex items-center justify-center mx-auto mb-3 text-2xl font-bold">!</div>
+            <h3 class="text-lg font-extrabold">Üye Atma Onayı</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-2"><strong id="kickMemberName" class="text-slate-900 dark:text-white"></strong> adlı üyeyi sistemden atmak istediğinize emin misiniz?</p>
+            <div class="flex gap-2.5 mt-5">
+                <button type="button" onclick="closeKickModal()" class="flex-1 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder font-bold text-sm cursor-pointer">Vazgeç</button>
+                <button type="button" onclick="confirmKickMember()" class="flex-1 py-2.5 rounded-xl bg-ucRed hover:bg-red-600 text-white font-bold text-sm cursor-pointer">Üyeyi At</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALIŞVERİŞ SEPETİ MODAL -->
+    <div id="cartModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-lg bg-ucLightCard dark:bg-ucDarkCard border border-ucLightBorder dark:border-ucDarkBorder rounded-3xl p-6 shadow-2xl flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-extrabold flex items-center gap-2">🛒 Supplement Sepetim</h3>
+                    <p class="text-xs text-slate-500">Seçtiğiniz ürünleri inceleyin ve siparişinizi tamamlayın.</p>
+                </div>
+                <button type="button" onclick="closeCartModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-sm cursor-pointer">✕</button>
+            </div>
+            <div id="cartItemsList" class="flex-grow overflow-y-auto space-y-2.5 pr-1 mb-4"></div>
+            <div class="border-t border-ucLightBorder dark:border-ucDarkBorder pt-4 space-y-3">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-bold text-slate-500">Toplam Tutar:</span>
+                    <span id="cartTotalPrice" class="text-xl font-black text-ucGreen">0 ₺</span>
+                </div>
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="clearCart()" class="px-4 py-2.5 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder hover:border-ucRed hover:text-ucRed font-bold text-xs sm:text-sm cursor-pointer transition">Sepeti Boşalt</button>
+                    <button type="button" onclick="checkoutCart()" class="flex-1 py-2.5 rounded-xl bg-ucGreen hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm cursor-pointer shadow-md transition">Satın Al / Siparişi Tamamla</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let forgotTimer = null;
+        let forgotSeconds = 10;
+        let gymOpen = true;
+        let cart = [];
+        let pendingKickId = null;
+        let currentMemberUser = null;
+        let currentTrainerUser = null;
+
+        // =========================================
+        // TEMEL GÖRÜNÜM, TEMA VE BİLDİRİM FONKSİYONLARI
+        // =========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const colors = {
+                success: 'bg-ucGreen text-white border-emerald-400',
+                error: 'bg-ucRed text-white border-red-400',
+                info: 'bg-ucBlue text-white border-blue-400'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+            if (label) label.textContent = isDark ? 'Açık Mod' : 'Koyu Mod';
+        }
+
+        function showView(viewName) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById('view-' + viewName);
+            if (target) target.classList.add('active');
+
+            if (viewName === 'member-dashboard') {
+                renderSupplementCatalog();
+                renderAllFacilityGrids();
+            } else if (viewName === 'trainer-login') {
+                renderQuickTrainerSwitch();
+            } else if (viewName === 'trainer-dashboard') {
+                renderTrainerMembersTable();
+                renderAllFacilityGrids();
+            } else if (viewName === 'admin-dashboard') {
+                renderAdminDashboard();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================
+        // 10 SANİYELİK PAROLA UNUTTUM UYARISI
+        // =========================================
+        function showForgotAlert() {
+            const alertBox = document.getElementById('forgotAlert');
+            const countdownEl = document.getElementById('forgotCountdown');
+            const progressEl = document.getElementById('forgotProgress');
+            if (!alertBox || !countdownEl || !progressEl) return;
+
+            hideForgotAlert();
+            forgotSeconds = 10;
+            alertBox.classList.remove('hidden');
+            countdownEl.textContent = forgotSeconds;
+            progressEl.style.width = '100%';
+
+            forgotTimer = setInterval(() => {
+                forgotSeconds -= 1;
+                countdownEl.textContent = forgotSeconds;
+                progressEl.style.width = (forgotSeconds * 10) + '%';
+                if (forgotSeconds <= 0) {
+                    hideForgotAlert();
+                }
+            }, 1000);
+        }
+
+        function hideForgotAlert() {
+            if (forgotTimer) {
+                clearInterval(forgotTimer);
+                forgotTimer = null;
+            }
+            const alertBox = document.getElementById('forgotAlert');
+            if (alertBox) alertBox.classList.add('hidden');
+        }
+
+        // =========================================
+        // VERİ VE PROGRAM TANIMLARI
+        // =========================================
+        const goalPrograms = {
+            'Kilo Verme': [
+                { day: 'Pazartesi', title: 'HIIT & Kardiyo', desc: '30 dk interval koşu, 15 dk ip atlama, core devresi' },
+                { day: 'Çarşamba', title: 'Tüm Vücut Yağ Yakım', desc: 'Süper set dumbbell + kettlebell swing (4x15)' },
+                { day: 'Cuma', title: 'Metabolik Kondisyon', desc: 'Bisiklet sprint, battle rope ve plank serisi' }
+            ],
+            'Kas Yapma': [
+                { day: 'Pazartesi', title: 'Göğüs & Triceps', desc: 'Bench Press 4x10, Incline DB Press 3x12, Dips 3x10' },
+                { day: 'Çarşamba', title: 'Sırt & Biceps', desc: 'Barfiks 4x8, Barbell Row 4x10, Hammer Curl 3x12' },
+                { day: 'Cuma', title: 'Bacak & Omuz', desc: 'Squat 4x8, Romanian Deadlift 3x10, Shoulder Press 4x10' }
+            ],
+            'Fit Kalma': [
+                { day: 'Pazartesi', title: 'Fonksiyonel Kuvvet', desc: 'Vücut ağırlığı egzersizleri ve hafif direnç bandı' },
+                { day: 'Çarşamba', title: 'Pilates & Mobilite', desc: 'Esneklik, postür düzeltme ve merkez bölge (core)' },
+                { day: 'Cuma', title: 'Tempolu Yürüyüş & Core', desc: '40 dk eğimli yürüyüş + karın egzersizleri' }
+            ],
+            'Kondisyon & Güç': [
+                { day: 'Pazartesi', title: 'Patlayıcı Güç', desc: 'Box Jump, Deadlift 5x5, Medicine Ball Slam' },
+                { day: 'Çarşamba', title: 'Dayanıklılık Devresi', desc: 'Kürek ergometresi, Farmer Walk, Push Press' },
+                { day: 'Cuma', title: 'Atletik Performans', desc: 'Çeviklik merdiveni, sprint tekrarları ve core' }
+            ]
+        };
+
+        const supplements = [
+            'Kreatin monohidrat', 'Whey protein', 'İzole protein', 'Kazein', 'Vegan protein',
+            'Mass gainer', 'Karbonhidrat tozu', 'Pre-workout', 'Kafein', 'Beta-alanin',
+            'Sitrülin malat', 'Arjinin (AAKG)', 'Nitrik oksit (NO)', 'BCAA', 'EAA',
+            'Glutamin', 'HMB', 'Taurin', 'L-karnitin', 'CLA',
+            'Termojenik yağ yakıcılar', 'Elektrolit', 'İzotonik içecekler', 'Omega-3',
+            'D vitamini', 'Multivitamin', 'Magnezyum', 'Çinko', 'ZMA',
+            'Kolajen', 'Glukozamin-kondroitin-MSM', 'Ashwagandha', 'Melatonin'
+        ];
+
+        const defaultFacilityState = {
+            memberChanging: [
+                { occupied: true, occupiedById: 'seed_other_1', occupiedByName: 'Ahmet Demir' },
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: true, occupiedById: 'seed_other_2', occupiedByName: 'Zeynep Acar' },
+                { occupied: false, occupiedById: null, occupiedByName: null }
+            ],
+            memberShower: [
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: true, occupiedById: 'seed_other_3', occupiedByName: 'Caner Kurt' },
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: false, occupiedById: null, occupiedByName: null }
+            ],
+            memberLocker: [
+                { occupied: true, occupiedById: 'seed_other_1', occupiedByName: 'Ahmet Demir' },
+                { occupied: true, occupiedById: 'm1', occupiedByName: 'Emirhan Kaya' },
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: true, occupiedById: 'seed_other_4', occupiedByName: 'Ece Yılmaz' },
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: true, occupiedById: 'seed_other_2', occupiedByName: 'Zeynep Acar' },
+                { occupied: false, occupiedById: null, occupiedByName: null }
+            ],
+            trainerChanging: [
+                { occupied: true, occupiedById: 't2', occupiedByName: 'Selin Aras' },
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: true, occupiedById: 't3', occupiedByName: 'Mert Aydın' }
+            ],
+            trainerShower: [
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: true, occupiedById: 't1', occupiedByName: 'Deniz Kaya' },
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: false, occupiedById: null, occupiedByName: null }
+            ],
+            trainerLocker: [
+                { occupied: true, occupiedById: 't1', occupiedByName: 'Deniz Kaya' },
+                { occupied: false, occupiedById: null, occupiedByName: null },
+                { occupied: true, occupiedById: 't2', occupiedByName: 'Selin Aras' },
+                { occupied: false, occupiedById: null, occupiedByName: null }
+            ]
+        };
+
+        // =========================================
+        // KAYIT & GİRİŞ İŞLEMLERİ
+        // =========================================
+        function handleMemberRegister(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('regFullName').value.trim();
+            const parts = fullName.split(/\s+/);
+            const firstName = parts[0] || fullName;
+            const lastName = parts.slice(1).join(' ') || '-';
+            const username = document.getElementById('regUsername').value.trim();
+            const contact = document.getElementById('regContact').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const goal = document.querySelector('input[name="regGoal"]:checked')?.value || 'Kas Yapma';
+            const gender = document.getElementById('regGender').value;
+            const height = Number(document.getElementById('regHeight').value) || 175;
+            const weight = Number(document.getElementById('regWeight').value) || 75;
+            const health = document.getElementById('regHealth').value.trim() || 'Yok';
+            const usesSupp = document.getElementById('regUsesSupp').value;
+            const pkgEl = document.getElementById('regPackage');
+            const pkg = pkgEl.value;
+            const monthsLeft = Number(pkgEl.options[pkgEl.selectedIndex]?.dataset?.months || 3);
+
+            const list = getMembers();
+            if (list.some(m => (m.username || '').toLowerCase() === username.toLowerCase())) {
+                showToast('Bu kullanıcı adı zaten kayıtlı!', 'error');
+                return;
+            }
+
+            const newMember = {
+                id: 'm_' + Date.now(),
+                firstName,
+                lastName,
+                username,
+                contact,
+                password,
+                goal,
+                gender,
+                coach: getTrainers()[0]?.fullName || 'Deniz Kaya',
+                usesSupp,
+                height,
+                weight,
+                health,
+                pkg,
+                monthsLeft,
+                status: 'Aktif'
+            };
+
+            list.push(newMember);
+            saveMembersList(list);
+            showToast('Kayıt başarılı! Şimdi giriş yapabilirsiniz.', 'success');
+            document.getElementById('loginUsername').value = username;
+            document.getElementById('loginPassword').value = '';
+            showView('member-login');
+        }
+
+        function handleMemberLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value.trim().toLowerCase();
+            const pass = document.getElementById('loginPassword').value;
+            const found = getMembers().find(m =>
+                ((m.username || '').toLowerCase() === user || `${m.firstName} ${m.lastName}`.toLowerCase() === user) &&
+                m.password === pass
+            );
+
+            if (!found) {
+                showForgotAlert();
+                return;
+            }
+
+            hideForgotAlert();
+            populateMemberDashboard(found);
+            showToast(`Hoş geldin, ${found.firstName}!`, 'success');
+            showView('member-dashboard');
+        }
+
+        function populateMemberDashboard(member) {
+            if (!member) return;
+            currentMemberUser = { id: member.id, name: `${member.firstName} ${member.lastName}` };
+            const welcomeEl = document.getElementById('memberWelcomeTitle');
+            if (welcomeEl) welcomeEl.textContent = `Merhaba, ${member.firstName} ${member.lastName}!`;
+            const badgeEl = document.getElementById('memberGoalBadge');
+            if (badgeEl) badgeEl.textContent = member.goal;
+            const subEl = document.getElementById('memberInfoSubtitle');
+            if (subEl) subEl.textContent = `${member.pkg} • Hoca: ${member.coach}`;
+            const monthsEl = document.getElementById('memberMonthsLeft');
+            if (monthsEl) monthsEl.textContent = member.monthsLeft || 3;
+            const coachBadge = document.getElementById('memberCoachBadge');
+            if (coachBadge) coachBadge.textContent = `${member.coach} • Salonda`;
+            const hEl = document.getElementById('memberProfHeight');
+            if (hEl) hEl.textContent = `${member.height} cm`;
+            const wEl = document.getElementById('memberProfWeight');
+            if (wEl) wEl.textContent = `${member.weight} kg`;
+            const gEl = document.getElementById('memberProfGender');
+            if (gEl) gEl.textContent = member.gender;
+            const heEl = document.getElementById('memberProfHealth');
+            if (heEl) heEl.textContent = member.health;
+
+            const progCards = document.getElementById('memberProgramCards');
+            if (progCards) {
+                const progs = goalPrograms[member.goal] || goalPrograms['Kas Yapma'];
+                progCards.innerHTML = progs.map(p => `
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder">
+                        <div class="flex justify-between items-center mb-1">
+                            <strong class="text-xs sm:text-sm">${p.title}</strong>
+                            <span class="text-[10px] font-bold text-ucBlue bg-ucBlue/10 px-2 py-0.5 rounded-full">${p.day}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">${p.desc}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function handleTrainerLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('trLoginName').value.trim().toLowerCase();
+            const pass = document.getElementById('trLoginPassword').value;
+            const found = getTrainers().find(t => t.fullName.toLowerCase() === name && t.password === pass);
+
+            if (!found) {
+                showToast('Hatalı antrenör adı veya şifre!', 'error');
+                return;
+            }
+
+            currentTrainerUser = { id: found.id, name: found.fullName };
+            const wEl = document.getElementById('trainerWelcome');
+            if (wEl) wEl.textContent = `Merhaba, ${found.fullName}!`;
+            const sEl = document.getElementById('trainerSalaryDisplay');
+            if (sEl) sEl.textContent = `${(found.salary || 40000).toLocaleString('tr-TR')} ₺`;
+            showToast(`Antrenör paneli açıldı: ${found.fullName}`, 'success');
+            showView('trainer-dashboard');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('adminUsername').value.trim();
+            const p = document.getElementById('adminPassword').value;
+            if (u === 'batuhan' && p === '221300') {
+                showToast('Yönetici girişi başarılı!', 'success');
+                showView('admin-dashboard');
+            } else {
+                showToast('Hatalı yönetici kullanıcı adı veya parola!', 'error');
+            }
+        }
+
+        function renderTrainerMembersTable() {
+            const tbody = document.getElementById('trainerMembersTable');
+            if (!tbody) return;
+            const list = getMembers();
+            tbody.innerHTML = list.map(m => {
+                const hasHealthIssue = m.health && m.health.toLowerCase() !== 'yok';
+                return `
+                <tr>
+                    <td class="py-3 font-bold">${escapeHtml(m.firstName)}</td>
+                    <td class="py-3">${escapeHtml(m.lastName)}</td>
+                    <td class="py-3">${escapeHtml(m.gender)}</td>
+                    <td class="py-3 text-ucBlue font-semibold">${escapeHtml(m.coach)}</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded-full bg-ucBlue/10 text-ucBlue text-xs font-bold">${escapeHtml(m.goal)}</span></td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded-full ${m.usesSupp === 'Evet' ? 'bg-ucGreen/15 text-ucGreen' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'} text-xs font-bold">${escapeHtml(m.usesSupp)}</span></td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded-full ${hasHealthIssue ? 'bg-ucRed/15 text-ucRed' : 'bg-ucGreen/15 text-ucGreen'} text-xs font-bold">${escapeHtml(m.health)}</span></td>
+                </tr>`;
+            }).join('');
+        }
+
+        // =========================================
+        // SEPET VE SUPPLEMENT KATALOĞU
+        // =========================================
+        function getSupplementPrice(index) {
+            return 250 + ((index * 65) % 850);
+        }
+
+        function addToCart(index) {
+            const name = supplements[index];
+            const price = getSupplementPrice(index);
+            const existing = cart.find(item => item.index === index);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ index, name, price, qty: 1 });
+            }
+            updateCartBadge();
+            showToast(`${name} sepete eklendi!`, 'success');
+        }
+
+        function updateCartBadge() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const el = document.getElementById('cartCount');
+            if (el) el.textContent = totalQty;
+        }
+
+        function renderCartModal() {
+            const listEl = document.getElementById('cartItemsList');
+            const totalEl = document.getElementById('cartTotalPrice');
+            if (!listEl || !totalEl) return;
+
+            if (cart.length === 0) {
+                listEl.innerHTML = `<div class="py-10 text-center text-xs sm:text-sm text-slate-500">Sepetiniz şu an boş. Katalogdan ürün ekleyebilirsiniz.</div>`;
+                totalEl.textContent = '0 ₺';
+                return;
+            }
+
+            let total = 0;
+            listEl.innerHTML = cart.map(item => {
+                const sub = item.price * item.qty;
+                total += sub;
+                return `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <strong class="text-xs sm:text-sm block truncate">${escapeHtml(item.name)}</strong>
+                        <span class="text-[11px] text-slate-500">${item.price.toLocaleString('tr-TR')} ₺ / adet</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center rounded-lg border border-ucLightBorder dark:border-ucDarkBorder bg-white dark:bg-ucDarkCard overflow-hidden">
+                            <button type="button" onclick="changeCartQty(${item.index}, -1)" class="px-2 py-1 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">-</button>
+                            <span class="px-2.5 py-1 text-xs font-bold">${item.qty}</span>
+                            <button type="button" onclick="changeCartQty(${item.index}, 1)" class="px-2 py-1 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">+</button>
+                        </div>
+                        <span class="text-xs font-black text-ucGreen w-16 text-right">${sub.toLocaleString('tr-TR')} ₺</span>
+                        <button type="button" onclick="removeFromCart(${item.index})" class="text-ucRed hover:bg-ucRed/10 p-1 rounded-lg text-xs font-bold cursor-pointer" title="Kaldır">✕</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            totalEl.textContent = total.toLocaleString('tr-TR') + ' ₺';
+        }
+
+        function changeCartQty(index, delta) {
+            const item = cart.find(x => x.index === index);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(x => x.index !== index);
+            }
+            updateCartBadge();
+            renderCartModal();
+        }
+
+        function removeFromCart(index) {
+            cart = cart.filter(x => x.index !== index);
+            updateCartBadge();
+            renderCartModal();
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartBadge();
+            renderCartModal();
+            showToast('Sepet temizlendi.', 'info');
+        }
+
+        function openCartModal() {
+            renderCartModal();
+            document.getElementById('cartModal').classList.remove('hidden');
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').classList.add('hidden');
+        }
+
+        function checkoutCart() {
+            if (cart.length === 0) {
+                showToast('Sepetiniz boş! Önce ürün ekleyin.', 'error');
+                return;
+            }
+            const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            cart = [];
+            updateCartBadge();
+            closeCartModal();
+            showToast(`Siparişiniz alındı! Toplam: ${total.toLocaleString('tr-TR')} ₺`, 'success');
+        }
+
+        function renderSupplementCatalog() {
+            const suppEl = document.getElementById('supplementGrid');
+            if (!suppEl || suppEl.innerHTML.trim() !== '') return;
+            const colors = ['from-red-500 to-rose-700', 'from-blue-500 to-indigo-700', 'from-emerald-500 to-teal-700', 'from-slate-600 to-slate-900'];
+            suppEl.innerHTML = supplements.map((name, i) => {
+                const price = getSupplementPrice(i);
+                return `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex flex-col justify-between gap-2">
+                    <div class="h-14 rounded-xl bg-gradient-to-br ${colors[i % colors.length]} flex items-center justify-center text-white text-lg">💊</div>
+                    <span class="text-xs font-bold leading-tight">${escapeHtml(name)}</span>
+                    <span class="text-xs font-black text-ucGreen">${price.toLocaleString('tr-TR')} ₺</span>
+                    <button type="button" onclick="addToCart(${i})" class="w-full py-1.5 rounded-lg bg-ucBlue hover:bg-blue-600 text-white text-[11px] font-bold cursor-pointer">Sepete Ekle</button>
+                </div>`;
+            }).join('');
+        }
+
+        // =========================================
+        // SAHİPLİK TABANLI TESİS DOLULUK SİSTEMİ
+        // =========================================
+        function getFacilityState() {
+            try {
+                const raw = localStorage.getItem('ucfitness_facility_v3');
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            const cloned = JSON.parse(JSON.stringify(defaultFacilityState));
+            try { localStorage.setItem('ucfitness_facility_v3', JSON.stringify(cloned)); } catch (e) {}
+            return cloned;
+        }
+
+        function saveFacilityState(state) {
+            try {
+                localStorage.setItem('ucfitness_facility_v3', JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function toggleFacilitySlot(key, index, role) {
+            const state = getFacilityState();
+            const slots = state[key];
+            if (!slots || !slots[index]) return;
+            const slot = slots[index];
+
+            if (role === 'admin') {
+                slot.occupied = !slot.occupied;
+                if (!slot.occupied) {
+                    slot.occupiedById = null;
+                    slot.occupiedByName = null;
+                } else {
+                    slot.occupiedById = 'admin';
+                    slot.occupiedByName = 'Yetkili';
+                }
+                saveFacilityState(state);
+                renderAllFacilityGrids();
+                showToast(slot.occupied ? 'Alan Dolu olarak işaretlendi.' : 'Alan Boş olarak açıldı.', 'info');
+                return;
+            }
+
+            const activeUser = role === 'trainer' ? currentTrainerUser : currentMemberUser;
+            if (!activeUser) {
+                showToast('İşlem yapmak için lütfen giriş yapın.', 'error');
+                return;
+            }
+
+            if (!slot.occupied) {
+                slot.occupied = true;
+                slot.occupiedById = activeUser.id;
+                slot.occupiedByName = activeUser.name;
+                saveFacilityState(state);
+                renderAllFacilityGrids();
+                showToast('Alan sizin adınıza kilitlendi (Dolu).', 'success');
+                return;
+            }
+
+            if (slot.occupiedById === activeUser.id) {
+                slot.occupied = false;
+                slot.occupiedById = null;
+                slot.occupiedByName = null;
+                saveFacilityState(state);
+                renderAllFacilityGrids();
+                showToast('Seçiminiz iptal edildi, alan Boş oldu.', 'info');
+            } else {
+                showToast('Bu alan başkası tarafından kilitli! Sadece sahibi veya yetkili açabilir.', 'error');
+            }
+        }
+
+        function renderOccupancyGrid(containerId, key, prefix, role) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            const state = getFacilityState();
+            const slots = state[key] || [];
+            const activeUser = role === 'trainer' ? currentTrainerUser : role === 'member' ? currentMemberUser : null;
+
+            el.innerHTML = slots.map((slot, i) => {
+                const label = `${prefix}${i + 1}`;
+                const isMine = role !== 'admin' && slot.occupied && activeUser && slot.occupiedById === activeUser.id;
+
+                if (!slot.occupied) {
+                    return `
+                    <button type="button" onclick="toggleFacilitySlot('${key}', ${i}, '${role}')"
+                        class="p-2 rounded-xl border border-ucGreen/40 bg-ucGreen/15 text-ucGreen hover:bg-ucGreen hover:text-white transition text-center cursor-pointer flex flex-col items-center justify-center min-h-[54px]">
+                        <span class="text-xs font-black">${label}</span>
+                        <span class="text-[10px] font-bold">Boş</span>
+                    </button>`;
+                }
+
+                if (role === 'admin') {
+                    return `
+                    <button type="button" onclick="toggleFacilitySlot('${key}', ${i}, 'admin')"
+                        title="${escapeHtml(slot.occupiedByName || 'Dolu')}"
+                        class="p-2 rounded-xl border border-ucRed/40 bg-ucRed/15 text-ucRed hover:bg-ucRed hover:text-white transition text-center cursor-pointer flex flex-col items-center justify-center min-h-[54px]">
+                        <span class="text-xs font-black">${label}</span>
+                        <span class="text-[10px] font-bold truncate max-w-full">${escapeHtml(slot.occupiedByName || 'Dolu')}</span>
+                    </button>`;
+                }
+
+                if (isMine) {
+                    return `
+                    <button type="button" onclick="toggleFacilitySlot('${key}', ${i}, '${role}')"
+                        class="p-2 rounded-xl border-2 border-ucBlue bg-ucRed/15 text-ucRed ring-2 ring-ucBlue/20 hover:bg-ucRed/25 transition text-center cursor-pointer flex flex-col items-center justify-center min-h-[54px]">
+                        <span class="text-xs font-black">${label}</span>
+                        <span class="text-[9px] font-extrabold text-ucBlue">Senin Seçimin</span>
+                    </button>`;
+                }
+
+                return `
+                <button type="button" onclick="toggleFacilitySlot('${key}', ${i}, '${role}')"
+                    class="p-2 rounded-xl border border-ucRed/30 bg-ucRed/10 text-ucRed/75 opacity-80 cursor-not-allowed text-center flex flex-col items-center justify-center min-h-[54px]">
+                    <span class="text-xs font-black">${label}</span>
+                    <span class="text-[9px] font-bold">🔒 Kilitli</span>
+                </button>`;
+            }).join('');
+        }
+
+        function renderAllFacilityGrids() {
+            renderOccupancyGrid('memberChangingGrid', 'memberChanging', 'SO-', 'member');
+            renderOccupancyGrid('memberShowerGrid', 'memberShower', 'DUŞ-', 'member');
+            renderOccupancyGrid('memberLockerGrid', 'memberLocker', 'D-', 'member');
+            renderOccupancyGrid('trainerChangingGrid', 'trainerChanging', 'AS-', 'trainer');
+            renderOccupancyGrid('trainerShowerGrid', 'trainerShower', 'AD-', 'trainer');
+            renderOccupancyGrid('trainerLockerGrid', 'trainerLocker', 'AL-', 'trainer');
+            renderOccupancyGrid('adminMemberChangingGrid', 'memberChanging', 'SO-', 'admin');
+            renderOccupancyGrid('adminMemberShowerGrid', 'memberShower', 'DUŞ-', 'admin');
+            renderOccupancyGrid('adminMemberLockerGrid', 'memberLocker', 'D-', 'admin');
+            renderOccupancyGrid('adminTrainerChangingGrid', 'trainerChanging', 'AS-', 'admin');
+            renderOccupancyGrid('adminTrainerShowerGrid', 'trainerShower', 'AD-', 'admin');
+            renderOccupancyGrid('adminTrainerLockerGrid', 'trainerLocker', 'AL-', 'admin');
+        }
+
+        // =========================================
+        // YARDIMCI & YÖNETİM FONKSİYONLARI
+        // =========================================
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getTrainers() {
+            const fallback = [
+                { id: 't1', fullName: 'Deniz Kaya', branch: 'Kas Yapma', salary: 42000, password: '123' },
+                { id: 't2', fullName: 'Selin Aras', branch: 'Fit Kalma', salary: 40000, password: '123' },
+                { id: 't3', fullName: 'Mert Aydın', branch: 'Kondisyon & Güç', salary: 41000, password: '123' }
+            ];
+            try {
+                const raw = localStorage.getItem('ucfitness_trainers_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            try {
+                localStorage.setItem('ucfitness_trainers_v2', JSON.stringify(fallback));
+            } catch (e) {}
+            return fallback;
+        }
+
+        function saveTrainers(list) {
+            try { localStorage.setItem('ucfitness_trainers_v2', JSON.stringify(list)); } catch (e) {}
+        }
+
+        function renderQuickTrainerSwitch() {
+            const el = document.getElementById('quickTrainerSwitchList');
+            if (!el) return;
+            const list = getTrainers();
+            el.innerHTML = list.map(t => `
+                <button type="button" onclick="quickFillTrainer('${escapeHtml(t.fullName)}', '${escapeHtml(t.password)}')" class="px-3.5 py-2 rounded-xl border border-ucLightBorder dark:border-ucDarkBorder bg-slate-50 dark:bg-ucBlack hover:border-ucBlue hover:text-ucBlue text-xs font-bold transition cursor-pointer">
+                    ${escapeHtml(t.fullName)}
+                </button>
+            `).join('');
+        }
+
+        function quickFillTrainer(name, pass) {
+            document.getElementById('trLoginName').value = name;
+            document.getElementById('trLoginPassword').value = pass;
+            showToast(`${name} bilgileri dolduruldu. "Giriş yap" butonuna tıklayın.`, 'info');
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                btn.textContent = 'Gizle';
+            } else {
+                inp.type = 'password';
+                btn.textContent = 'Göster';
+            }
+        }
+
+        function getMembers() {
+            const fallback = [
+                { id: 'm1', firstName: 'Emirhan', lastName: 'Kaya', username: 'emirhan', contact: '0532 101 22 33', password: '123', goal: 'Kas Yapma', gender: 'Erkek', coach: 'Deniz Kaya', usesSupp: 'Evet', height: 181, weight: 78, health: 'Yok', pkg: '3 Aylık Avantaj (3.000 ₺)', monthsLeft: 3, status: 'Aktif' },
+                { id: 'm2', firstName: 'Selin', lastName: 'Yıldız', username: 'selin', contact: '0544 202 33 44', password: '123', goal: 'Fit Kalma', gender: 'Kadın', coach: 'Selin Aras', usesSupp: 'Hayır', height: 168, weight: 58, health: 'Sol diz hafif menisküs', pkg: '12 Aylık VIP (10.500 ₺)', monthsLeft: 10, status: 'Aktif' },
+                { id: 'm3', firstName: 'Burak', lastName: 'Şahin', username: 'burak', contact: '0555 303 44 55', password: '123', goal: 'Kilo Verme', gender: 'Erkek', coach: 'Mert Aydın', usesSupp: 'Evet', height: 175, weight: 92, health: 'Bel fıtığı (başlangıç)', pkg: '1 Aylık Standart (1.200 ₺)', monthsLeft: 1, status: 'Askıda' }
+            ];
+            try {
+                const raw = localStorage.getItem('ucfitness_members_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            try {
+                localStorage.setItem('ucfitness_members_v2', JSON.stringify(fallback));
+            } catch (e) {}
+            return fallback;
+        }
+
+        function saveMembersList(list) {
+            try { localStorage.setItem('ucfitness_members_v2', JSON.stringify(list)); } catch (e) {}
+        }
+
+        function getRemovedCount() {
+            try { return Number(localStorage.getItem('ucfitness_removed_v2') || '0'); } catch (e) { return 0; }
+        }
+
+        function toggleGymStatus() {
+            gymOpen = !gymOpen;
+            const btn = document.getElementById('gymStatusBtn');
+            if (btn) {
+                if (gymOpen) {
+                    btn.className = 'px-4 py-2.5 rounded-xl bg-ucGreen text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer';
+                    btn.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span> Salon: AÇIK (Kapat)';
+                    showToast('Salon AÇIK durumuna alındı.', 'success');
+                } else {
+                    btn.className = 'px-4 py-2.5 rounded-xl bg-ucRed text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer';
+                    btn.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-white"></span> Salon: KAPALI (Aç)';
+                    showToast('Salon KAPALI durumuna alındı.', 'error');
+                }
+            }
+        }
+
+        function sendTrainerMessage(e) {
+            e.preventDefault();
+            const inp = document.getElementById('trainerChatInput');
+            const box = document.getElementById('trainerChatBox');
+            if (!inp || !box || !inp.value.trim()) return;
+            box.innerHTML += `<div class="bg-ucBlue text-white p-2 rounded-xl max-w-[85%] ml-auto"><strong>Siz:</strong> ${escapeHtml(inp.value.trim())}</div>`;
+            box.scrollTop = box.scrollHeight;
+            inp.value = '';
+        }
+
+        const climateRooms = [
+            { name: 'Ana Salon', ac: true, heater: false },
+            { name: 'Kardiyo Alanı', ac: true, heater: false },
+            { name: 'Kızlar Bölümü', ac: false, heater: true },
+            { name: 'Soyunma Odaları', ac: false, heater: false }
+        ];
+
+        function renderClimate() {
+            const climateEl = document.getElementById('climateGrid');
+            if (!climateEl) return;
+            climateEl.innerHTML = climateRooms.map((r, i) => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder">
+                    <h4 class="font-bold text-xs sm:text-sm mb-2">${escapeHtml(r.name)}</h4>
+                    <div class="flex flex-col gap-1.5">
+                        <button type="button" onclick="climateRooms[${i}].ac = !climateRooms[${i}].ac; renderClimate();" class="w-full py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${r.ac ? 'bg-ucBlue text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">Klima: ${r.ac ? 'AÇIK' : 'KAPALI'}</button>
+                        <button type="button" onclick="climateRooms[${i}].heater = !climateRooms[${i}].heater; renderClimate();" class="w-full py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${r.heater ? 'bg-ucRed text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">Isıtıcı: ${r.heater ? 'AÇIK' : 'KAPALI'}</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updatePromoBanner(e) {
+            e.preventDefault();
+            document.getElementById('landingPromoTitle').textContent = document.getElementById('adminPromoTitleInput').value;
+            document.getElementById('landingPromoDesc').textContent = document.getElementById('adminPromoDescInput').value;
+            showToast('Ana ekran reklamı güncellendi!', 'success');
+        }
+
+        function handleAdminAddTrainer(e) {
+            e.preventDefault();
+            const list = getTrainers();
+            const name = document.getElementById('adminTrName').value.trim();
+            list.push({
+                id: 't_' + Date.now(),
+                fullName: name,
+                branch: document.getElementById('adminTrBranch').value.trim(),
+                password: document.getElementById('adminTrPass').value,
+                salary: 40000
+            });
+            saveTrainers(list);
+            e.target.reset();
+            renderAdminTrainers();
+            renderQuickTrainerSwitch();
+            showToast(`${name} eklendi ve Hızlı Hesap Değiştir listesine düştü!`, 'success');
+        }
+
+        function removeTrainer(id) {
+            saveTrainers(getTrainers().filter(t => t.id !== id));
+            renderAdminTrainers();
+            renderQuickTrainerSwitch();
+            showToast('Antrenör silindi.', 'error');
+        }
+
+        function renderAdminTrainers() {
+            const el = document.getElementById('adminTrainersList');
+            if (!el) return;
+            el.innerHTML = getTrainers().map(t => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-ucBlack border border-ucLightBorder dark:border-ucDarkBorder flex items-center justify-between gap-2">
+                    <div><strong class="text-sm block">${escapeHtml(t.fullName)}</strong><span class="text-xs text-slate-500">${escapeHtml(t.branch)} • Şifre: ${escapeHtml(t.password)}</span></div>
+                    <button type="button" onclick="removeTrainer('${t.id}')" class="px-2.5 py-1 rounded-lg bg-ucRed/15 hover:bg-ucRed hover:text-white text-ucRed text-xs font-bold cursor-pointer">Sil</button>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminMembersTable() {
+            const table = document.getElementById('adminMembersTable');
+            if (!table) return;
+            const q = (document.getElementById('adminMemberSearch')?.value || '').toLowerCase();
+            const gf = document.getElementById('adminGoalFilter')?.value || 'Tümü';
+            const sf = document.getElementById('adminStatusFilter')?.value || 'Tümü';
+            const all = getMembers();
+
+            document.getElementById('statTotalMembers').textContent = all.length;
+            document.getElementById('statActiveMembers').textContent = all.filter(m => m.status === 'Aktif').length;
+            document.getElementById('statSuspendedMembers').textContent = all.filter(m => m.status === 'Askıda').length;
+            document.getElementById('statRemovedMembers').textContent = getRemovedCount();
+
+            const filtered = all.filter(m => {
+                const full = `${m.firstName} ${m.lastName}`.toLowerCase();
+                return (!q || full.includes(q) || (m.contact || '').toLowerCase().includes(q)) &&
+                       (gf === 'Tümü' || m.goal === gf) &&
+                       (sf === 'Tümü' || m.status === sf);
+            });
+
+            table.innerHTML = filtered.map(m => {
+                const isActive = m.status === 'Aktif';
+                return `
+                <tr>
+                    <td class="py-3"><div class="font-bold">${escapeHtml(m.firstName)} ${escapeHtml(m.lastName)}</div><div class="text-[11px] text-slate-500">${escapeHtml(m.contact)}</div></td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded-full bg-ucBlue/15 text-ucBlue text-[11px] font-bold">${escapeHtml(m.goal)}</span><div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(m.pkg)}</div></td>
+                    <td class="py-3 text-xs">${escapeHtml(m.coach)}</td>
+                    <td class="py-3"><span class="px-2.5 py-0.5 rounded-full ${isActive ? 'bg-ucGreen/15 text-ucGreen' : 'bg-amber-500/15 text-amber-500'} text-xs font-bold">${escapeHtml(m.status)}</span></td>
+                    <td class="py-3 text-right">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button type="button" onclick="openEditMemberModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-ucBlue/15 hover:bg-ucBlue hover:text-white text-ucBlue font-bold text-[11px] cursor-pointer">Düzenle</button>
+                            <button type="button" onclick="toggleMemberStatus('${m.id}')" class="px-2.5 py-1 rounded-lg ${isActive ? 'bg-amber-500/15 text-amber-500' : 'bg-ucGreen/15 text-ucGreen'} font-bold text-[11px] cursor-pointer">${isActive ? 'Askıya Al' : 'Aktif Et'}</button>
+                            <button type="button" onclick="openKickModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-ucRed/15 hover:bg-ucRed hover:text-white text-ucRed font-bold text-[11px] cursor-pointer">Üye At</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('') || `<tr><td colspan="5" class="py-5 text-slate-500 text-center">Üye bulunamadı.</td></tr>`;
+        }
+
+        function openAddMemberModal() {
+            document.getElementById('memberModalTitle').textContent = 'Yeni Üye Ekle';
+            document.getElementById('editMemberId').value = '';
+            document.getElementById('adminMemberForm').reset();
+            document.getElementById('memberModal').classList.remove('hidden');
+        }
+
+        function openEditMemberModal(id) {
+            const m = getMembers().find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('memberModalTitle').textContent = 'Üye Bilgilerini Düzenle';
+            document.getElementById('editMemberId').value = m.id;
+            document.getElementById('modalFirstName').value = m.firstName;
+            document.getElementById('modalLastName').value = m.lastName;
+            document.getElementById('modalContact').value = m.contact;
+            document.getElementById('modalGoal').value = m.goal;
+            document.getElementById('modalStatus').value = m.status;
+            document.getElementById('modalGender').value = m.gender;
+            document.getElementById('modalSupp').value = m.usesSupp;
+            document.getElementById('modalHealth').value = m.health;
+            document.getElementById('memberModal').classList.remove('hidden');
+        }
+
+        function closeMemberModal() { document.getElementById('memberModal').classList.add('hidden'); }
+
+        function saveAdminMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('editMemberId').value;
+            const list = getMembers();
+            const payload = {
+                firstName: document.getElementById('modalFirstName').value.trim(),
+                lastName: document.getElementById('modalLastName').value.trim(),
+                contact: document.getElementById('modalContact').value.trim(),
+                goal: document.getElementById('modalGoal').value,
+                status: document.getElementById('modalStatus').value,
+                gender: document.getElementById('modalGender').value,
+                usesSupp: document.getElementById('modalSupp').value,
+                health: document.getElementById('modalHealth').value.trim() || 'Yok'
+            };
+            if (id) {
+                const idx = list.findIndex(x => x.id === id);
+                if (idx !== -1) list[idx] = { ...list[idx], ...payload };
+                showToast('Üye bilgileri güncellendi.', 'success');
+            } else {
+                list.push({ id: 'm_' + Date.now(), username: payload.firstName.toLowerCase(), password: '123', coach: getTrainers()[0]?.fullName || 'Deniz Kaya', height: 175, weight: 75, pkg: '3 Aylık Avantaj (3.000 ₺)', monthsLeft: 3, ...payload });
+                showToast('Yeni üye eklendi.', 'success');
+            }
+            saveMembersList(list);
+            closeMemberModal();
+            renderAdminMembersTable();
+        }
+
+        function toggleMemberStatus(id) {
+            const list = getMembers();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            list[idx].status = list[idx].status === 'Aktif' ? 'Askıda' : 'Aktif';
+            saveMembersList(list);
+            renderAdminMembersTable();
+            showToast(`Üye durumu "${list[idx].status}" yapıldı.`, 'info');
+        }
+
+        function openKickModal(id) {
+            const m = getMembers().find(x => x.id === id);
+            if (!m) return;
+            pendingKickId = id;
+            document.getElementById('kickMemberName').textContent = `${m.firstName} ${m.lastName}`;
+            document.getElementById('kickConfirmModal').classList.remove('hidden');
+        }
+
+        function closeKickModal() { pendingKickId = null; document.getElementById('kickConfirmModal').classList.add('hidden'); }
+
+        function confirmKickMember() {
+            if (!pendingKickId) return;
+            saveMembersList(getMembers().filter(x => x.id !== pendingKickId));
+            try { localStorage.setItem('ucfitness_removed_v2', String(getRemovedCount() + 1)); } catch (e) {}
+            closeKickModal();
+            renderAdminMembersTable();
+            showToast('Üye sistemden atıldı.', 'error');
+        }
+
+        function renderAdminDashboard() {
+            renderClimate();
+            renderAdminTrainers();
+            renderAdminMembersTable();
+            renderAllFacilityGrids();
+        }
+
+        // Başlangıç Yüklemeleri
+        renderQuickTrainerSwitch();
+        const initialMember = getMembers()[0];
+        if (initialMember) populateMemberDashboard(initialMember);
+        const firstTrainer = getTrainers()[0];
+        if (firstTrainer) currentTrainerUser = { id: firstTrainer.id, name: firstTrainer.fullName };
+        renderAllFacilityGrids();
+        renderSupplementCatalog();
+        renderTrainerMembersTable();
+    </script>
+</body>
+</html>
